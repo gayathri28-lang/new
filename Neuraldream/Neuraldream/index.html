@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌙 Neural Dreams Inc.</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        color: white;
+        text-align: center;
+        overflow-x: hidden;
+        background: black;
+    }
+    canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: -1;
+    }
+    header {
+        padding: 20px;
+        background: rgba(0,0,0,0.6);
+        font-size: 1.8rem;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+    .dream-card {
+        background: rgba(255,255,255,0.08);
+        border-radius: 15px;
+        padding: 20px;
+        margin: 20px auto;
+        max-width: 800px;
+        box-shadow: 0 0 15px rgba(255,255,255,0.2);
+    }
+    button {
+        background: #ff4dff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 25px;
+        color: white;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    button:hover {
+        background: #cc33cc;
+    }
+    .rating {
+        margin-top: 10px;
+    }
+    .star {
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: gray;
+    }
+    .star.selected {
+        color: gold;
+    }
+    .reviews {
+        margin-top: 15px;
+        display: flex;
+        gap: 15px;
+        background: rgba(255,255,255,0.05);
+        padding: 10px;
+        border-radius: 10px;
+        font-size: 0.9rem;
+    }
+    .reviews-list {
+        flex: 2;
+        text-align: left;
+        overflow-y: auto;
+        max-height: 150px;
+    }
+    .review {
+        margin-bottom: 8px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        padding-bottom: 5px;
+    }
+    .review-form {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    .review-form input, .review-form textarea {
+        padding: 6px;
+        border: none;
+        border-radius: 5px;
+        resize: none;
+        font-size: 0.9rem;
+    }
+    .review-form button {
+        align-self: flex-start;
+        font-size: 0.85rem;
+        padding: 6px 12px;
+    }
+    footer {
+        margin-top: 50px;
+        padding: 15px;
+        background: rgba(0,0,0,0.5);
+        font-size: 0.9rem;
+        color: #ccc;
+    }
+</style>
+</head>
+<body>
+
+<canvas id="starCanvas"></canvas>
+<header>🌙 Neural Dreams Inc. – Surreal Dream Marketplace</header>
+<div id="dreams-container"></div>
+<footer>© 2025 Neural Dreams Inc. | Where your wildest dreams are currency</footer>
+
+<script>
+// Dreams data with images
+const dreams = [
+    {
+        title: "Dream #1: Flying Over Candy Oceans 🍬🌊",
+        description: "Last night, I dreamt I was gliding above a vast pink ocean made of cotton candy, with dolphins made of chocolate jumping alongside me. 🐬🍫",
+        image: "dream1.png", // Your ocean image file
+        reviews: [{ name: "Alice", text: "Sweetest dream ever!" }]
+    },
+    {
+        title: "Dream #2: Time-Traveling Through Pizza History 🍕🕰️",
+        description: "I visited ancient Rome and saw the very first pizza being baked, then zoomed to the year 3025 where pizzas floated and changed flavors mid-bite.",
+        image: "dream2.jpg", // Add your pizza dream image
+        reviews: [
+            { name: "Marco", text: "I could smell the pizza in my sleep!" },
+            { name: "Luna", text: "Best cheese experience ever." }
+        ]
+    },
+    {
+        title: "Dream #3: Talking with the Moon 🌕💬",
+        description: "The moon leaned closer to Earth and whispered secrets about stars being dreams that escaped people’s minds while they slept.",
+        image: "dream3.jpg", // Add your moon dream image
+        reviews: []
+    },
+    {
+        title: "Dream #4: The Library of Infinite Doors 📚🚪",
+        description: "I wandered through an endless library where each book was a door to a different dream. I opened one and found myself swimming in liquid sunlight.",
+        image: "dream4.jpg", // Add your library dream image
+        reviews: []
+    }
+];
+
+// Render dreams dynamically
+function renderDreams() {
+    const container = document.getElementById("dreams-container");
+    container.innerHTML = "";
+    dreams.forEach((dream, index) => {
+        const card = document.createElement("div");
+        card.className = "dream-card";
+        card.innerHTML = `
+            <h2>${dream.title}</h2>
+            <p>${dream.description}</p>
+            ${dream.image ? `<img src="${dream.image}" alt="${dream.title}" style="max-width:100%;border-radius:10px;margin:10px 0;">` : ""}
+            <button onclick="buyDream('${dream.title}')">Buy This Dream</button>
+            <div class="rating">
+                ⭐ Rate this dream:
+                <span class="star" onclick="rateDream(this,1)">★</span>
+                <span class="star" onclick="rateDream(this,2)">★</span>
+                <span class="star" onclick="rateDream(this,3)">★</span>
+                <span class="star" onclick="rateDream(this,4)">★</span>
+                <span class="star" onclick="rateDream(this,5)">★</span>
+            </div>
+            <div class="reviews">
+                <div class="reviews-list" id="reviews-list-${index}">
+                    <strong>Reviews:</strong>
+                    ${dream.reviews.length 
+                        ? dream.reviews.map(r => `<div class="review"><b>${r.name}:</b> ${r.text}</div>`).join("") 
+                        : "<p>No reviews yet.</p>"}
+                </div>
+                <form class="review-form" onsubmit="addReview(event, ${index})">
+                    <input type="text" name="name" placeholder="Your name" required>
+                    <textarea name="text" placeholder="Your review..." required></textarea>
+                    <button type="submit">Submit</button>
+                </form>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function buyDream(dreamTitle) {
+    alert("You have purchased the dream: " + dreamTitle + " 💤");
+}
+
+function rateDream(element, rating) {
+    let stars = element.parentElement.querySelectorAll('.star');
+    stars.forEach((star, index) => {
+        star.classList.toggle('selected', index < rating);
+    });
+    alert("You rated this dream " + rating + " stars! ⭐");
+}
+
+function addReview(event, index) {
+    event.preventDefault();
+    const form = event.target;
+    const name = form.name.value.trim();
+    const text = form.text.value.trim();
+    if (name && text) {
+        dreams[index].reviews.push({ name, text });
+        renderDreams();
+    }
+}
+
+// Star background animation
+const canvas = document.getElementById('starCanvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+let moon = {x: 200, y: 100, r: 50};
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function createStars(count) {
+    stars = [];
+    for (let i = 0; i < count; i++) {
+        stars.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            size: Math.random() * 2,
+            speed: Math.random() * 0.5 + 0.2
+        });
+    }
+}
+
+function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.beginPath();
+    ctx.arc(moon.x, moon.y, moon.r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 200, 0.9)';
+    ctx.fill();
+    stars.forEach(star => {
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        ctx.fillStyle = 'white';
+        ctx.fill();
+        star.x -= star.speed;
+        if (star.x < 0) star.x = canvas.width;
+    });
+}
+
+function animate() {
+    drawStars();
+    requestAnimationFrame(animate);
+}
+
+createStars(100);
+animate();
+renderDreams();
+</script>
+</body>
+</html>
